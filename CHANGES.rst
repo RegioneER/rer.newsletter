@@ -2,7 +2,7 @@
 Changelog
 =========
 
-3.3.1 (unreleased)
+3.3.1 (2026-11-16)
 ------------------
 
 - Add the ``matomo_tracking`` boolean field to the channel (disabled by
