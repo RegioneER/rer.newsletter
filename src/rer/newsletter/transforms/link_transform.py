@@ -4,6 +4,7 @@ from premailer import Premailer
 from Products.PortalTransforms.interfaces import ITransform
 from rer.newsletter.browser.settings import ISettingsSchema
 from rer.newsletter.interfaces import IMessage
+from rer.newsletter.interfaces import IShippableCollection
 from urllib.parse import parse_qsl
 from urllib.parse import unquote
 from urllib.parse import urlencode
@@ -121,7 +122,9 @@ class link_transform:
         # newsletter messages pass themselves as context: add Matomo tracking
         # params to portal links
         message = kwargs.get("context")
-        if IMessage.providedBy(message):
+        if IMessage.providedBy(message) or IShippableCollection.providedBy(
+            message
+        ):
             is_matomo_tracking_enabled = bool(
                 os.environ.get("MATOMO_SITE_ID", "").strip().strip("\"'")
             )
