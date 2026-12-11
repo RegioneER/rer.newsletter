@@ -121,7 +121,7 @@ class ShippableCollection(Collection):
 
         # passo la mail per il transform
         portal = api.portal.get()
-        body = portal.portal_transforms.convertTo("text/mail", body)
+        body = portal.portal_transforms.convertTo("text/mail", body, context=self)
 
         return body
 
