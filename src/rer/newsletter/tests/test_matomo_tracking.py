@@ -13,6 +13,7 @@ from urllib.parse import parse_qs
 from urllib.parse import urlsplit
 
 import html
+import os
 import re
 import unittest
 
@@ -71,6 +72,19 @@ class TestMatomoTracking(unittest.TestCase):
             context=self.message,
             site_id='""',
         )
+        self.assertEqual(self.get_hrefs(text), [self.document.absolute_url()])
+
+    def test_no_tracking_if_env_is_unset(self):
+        # the variable is not defined at all: links are left untouched
+        # and nothing breaks
+        pt = api.portal.get_tool("portal_transforms")
+        with mock.patch.dict("os.environ", clear=False):
+            os.environ.pop("MATOMO_SITE_ID", None)
+            text = pt.convertTo(
+                "text/mail",
+                '<a href="{}">link</a>'.format(self.document.absolute_url()),
+                context=self.message,
+            ).getData()
         self.assertEqual(self.get_hrefs(text), [self.document.absolute_url()])
 
     def test_no_tracking_if_channel_flag_is_off(self):
