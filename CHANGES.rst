@@ -2,7 +2,7 @@
 Changelog
 =========
 
-3.3.2 (unreleased)
+3.3.2 (2026-12-17)
 ------------------
 
 - Fix Matomo tracking params missing in links: apply them also to Shippable
