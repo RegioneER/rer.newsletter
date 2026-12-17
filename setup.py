@@ -4,7 +4,6 @@
 from setuptools import find_packages
 from setuptools import setup
 
-
 long_description = "\n\n".join(
     [
         open("README.rst").read(),
@@ -50,7 +49,6 @@ setup(
         "plone.app.tiles",
         "collective.honeypot",
         "collective.volto.blocksfield",
-        "redturtle.volto",
         "plone.restapi",
         "premailer>=3.1.1",
         "Products.GenericSetup>=1.8.2",
