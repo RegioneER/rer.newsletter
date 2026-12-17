@@ -5,7 +5,9 @@ Changelog
 3.3.3 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Do not add Matomo tracking params to the unsubscribe link (links to the
+  channel itself or to an unsubscribe view).
+  [fedevancin]
 
 
 3.3.2 (2026-12-17)
