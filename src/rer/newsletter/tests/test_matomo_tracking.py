@@ -87,6 +87,17 @@ class TestMatomoTracking(unittest.TestCase):
             ).getData()
         self.assertEqual(self.get_hrefs(text), [self.document.absolute_url()])
 
+    def test_unsubscribe_links_untouched(self):
+        urls = [
+            self.channel.absolute_url(),
+            self.channel.absolute_url() + "/@@unsubscribe",
+        ]
+        text = self.convert(
+            "".join('<a href="{}">x</a>'.format(u) for u in urls),
+            context=self.message,
+        )
+        self.assertEqual(self.get_hrefs(text), urls)
+
     def test_no_tracking_if_channel_flag_is_off(self):
         self.channel.matomo_tracking = False
         text = self.convert(
