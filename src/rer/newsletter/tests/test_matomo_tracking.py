@@ -4,6 +4,7 @@
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
+from rer.newsletter.behaviors.ships import Shippable
 from rer.newsletter.browser.settings import ISettingsSchema
 from rer.newsletter.testing import RER_NEWSLETTER_INTEGRATION_TESTING
 from rer.newsletter.transforms.link_transform import get_content_short_name
@@ -12,6 +13,7 @@ from urllib.parse import parse_qs
 from urllib.parse import urlsplit
 
 import html
+import os
 import re
 import unittest
 
@@ -70,6 +72,19 @@ class TestMatomoTracking(unittest.TestCase):
             context=self.message,
             site_id='""',
         )
+        self.assertEqual(self.get_hrefs(text), [self.document.absolute_url()])
+
+    def test_no_tracking_if_env_is_unset(self):
+        # the variable is not defined at all: links are left untouched
+        # and nothing breaks
+        pt = api.portal.get_tool("portal_transforms")
+        with mock.patch.dict("os.environ", clear=False):
+            os.environ.pop("MATOMO_SITE_ID", None)
+            text = pt.convertTo(
+                "text/mail",
+                '<a href="{}">link</a>'.format(self.document.absolute_url()),
+                context=self.message,
+            ).getData()
         self.assertEqual(self.get_hrefs(text), [self.document.absolute_url()])
 
     def test_no_tracking_if_channel_flag_is_off(self):
@@ -172,3 +187,41 @@ class TestMatomoTracking(unittest.TestCase):
         url = self.get_hrefs(text)[0]
         self.assertTrue(url.startswith("https://www.example.it?"))
         self.assertEqual(self.get_params(url)["mtm_content"], "home")
+
+    def test_shippable_collection_is_tracked(self):
+        collection = api.content.create(
+            container=self.channel,
+            type="Shippable Collection",
+            title="My collection",
+        )
+        text = self.convert(
+            '<a href="{}">link</a>'.format(self.document.absolute_url()),
+            context=collection,
+        )
+        params = self.get_params(self.get_hrefs(text)[0])
+        self.assertEqual(params["mtm_campaign"], "my-collection")
+        self.assertEqual(params["mtm_source"], "my-channel")
+        self.assertEqual(params["mtm_medium"], "newsletter")
+
+    def test_compose_message_preview_is_tracked(self):
+        content = '<p><a href="{}">link</a></p>'.format(
+            self.document.absolute_url()
+        )
+        with mock.patch.dict(
+            "os.environ", {"MATOMO_SITE_ID": "32"}
+        ), mock.patch.object(
+            Shippable,
+            "message_content",
+            new_callable=mock.PropertyMock,
+            return_value=content,
+        ):
+            body = self.message.compose_message(channel=self.channel)
+        urls = [
+            u
+            for u in self.get_hrefs(body.getData())
+            if u.startswith(self.document.absolute_url())
+        ]
+        self.assertTrue(urls)
+        self.assertEqual(
+            self.get_params(urls[0])["mtm_campaign"], "my-message"
+        )

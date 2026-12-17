@@ -5,7 +5,10 @@ Changelog
 3.3.2 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix Matomo tracking params missing in links: apply them also to Shippable
+  Collections and to preview/test emails (the message was not passed as
+  context to the transform).
+  [fedevancin]
 
 
 3.3.1 (2026-11-16)
