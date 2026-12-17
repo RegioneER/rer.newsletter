@@ -34,14 +34,23 @@ def get_content_short_name(path):
     return unquote(segments[-1]) if segments else "home"
 
 
+def is_unsubscribe_path(path, channel_id):
+    """The unsubscribe link points to the channel itself (standard footer)
+    or to an unsubscribe view: it must be left untouched.
+    """
+    path = path.rstrip("/")
+    return "unsubscribe" in path.lower() or path.endswith("/" + channel_id)
+
+
 def add_tracking_params(text, message, portal_url):
     """Add Matomo tracking params to all links that point to the portal
     (same domain of portal_url, the one links have been rewritten to).
     """
     host = urlsplit(portal_url).netloc.lower()
+    channel_id = message.get_channel().getId()
     params = [
         ("mtm_campaign", message.getId()),
-        ("mtm_source", message.get_channel().getId()),
+        ("mtm_source", channel_id),
         ("mtm_medium", "newsletter"),
     ]
 
@@ -51,6 +60,9 @@ def add_tracking_params(text, message, portal_url):
             parts.scheme not in ("http", "https")
             or parts.netloc.lower() != host
         ):
+            return match.group(0)
+        if is_unsubscribe_path(parts.path, channel_id):
+            # never track the unsubscribe link
             return match.group(0)
         query = parse_qsl(parts.query, keep_blank_values=True)
         query += params + [("mtm_content", get_content_short_name(parts.path))]
