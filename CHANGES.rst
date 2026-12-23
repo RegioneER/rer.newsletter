@@ -2,7 +2,7 @@
 Changelog
 =========
 
-3.3.3 (unreleased)
+3.3.3 (2026-12-23)
 ------------------
 
 - Do not add Matomo tracking params to the unsubscribe link (links to the
