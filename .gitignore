@@ -41,3 +41,4 @@ Pipfile*
 !.travis.yml
 !src/rer
 .Python
+.pytest_cache/
